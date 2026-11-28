@@ -180,3 +180,16 @@ def test_thanks_answer_question_is_conversational():
     assert result.status == "conversational"
     assert result.intent == "thanks"
     assert "Alex" in result.answer
+
+
+def test_session_level_hint_ignores_graduate_as_verb():
+    # Regression: the API path routed "graduate summa cum laude" to the Grad Catalog.
+    assert detect_session_level_hint("What GPA do I need to graduate summa cum laude?") is None
+    assert detect_session_level_hint("I am a graduate student") == "graduate"
+    assert detect_session_level_hint("as a grad student can I work") == "graduate"
+
+
+def test_session_level_hint_is_neutral_for_ug_vs_grad_comparisons():
+    q = "How does academic renewal differ for undergraduate and graduate students?"
+    assert detect_session_level_hint(q) is None
+    assert detect_session_level_hint("undergraduate academic probation") == "undergraduate"

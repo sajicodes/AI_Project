@@ -6,6 +6,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Any
 
 from src.citations import format_source_block, validate_citations
@@ -72,10 +73,23 @@ def evidence_is_sufficient(
     passages: list[RetrievedPassage],
     *,
     min_score: float,
+    min_rerank: float | None = None,
 ) -> bool:
+    """Dense-similarity gate, plus an optional cross-encoder gate.
+
+    The re-ranker check only applies when passages carry a ``rerank_score``
+    (re-ranking enabled); it separates off-topic questions far more cleanly
+    than raw similarity.
+    """
     if not passages:
         return False
-    return max(p.score for p in passages) >= min_score
+    if max(p.score for p in passages) < min_score:
+        return False
+    if min_rerank is not None:
+        reranked = [p.rerank_score for p in passages if p.rerank_score is not None]
+        if reranked and max(reranked) < min_rerank:
+            return False
+    return True
 
 
 def _format_evidence(passages: list[RetrievedPassage]) -> str:
@@ -93,7 +107,46 @@ def _format_evidence(passages: list[RetrievedPassage]) -> str:
     return "\n---\n".join(blocks)
 
 
+@lru_cache(maxsize=4)
+def _anthropic_client(api_key: str, timeout: float):
+    import anthropic
+
+    return anthropic.Anthropic(api_key=api_key, timeout=timeout, max_retries=2)
+
+
+def _call_anthropic(prompt: str, settings: Settings) -> str:
+    if not settings.anthropic_api_key:
+        raise RuntimeError(
+            "ANTHROPIC_API_KEY is not set. Add it to .env (LLM_PROVIDER=anthropic)."
+        )
+    client = _anthropic_client(settings.anthropic_api_key, settings.llm_timeout_seconds)
+    # Thinking is always on for Claude Opus 5.5; effort controls its depth.
+    # Server-side fallback re-runs a safety-declined request on another model.
+    response = client.beta.messages.create(
+        model=settings.llm_model,
+        max_tokens=16000,
+        system=SYSTEM_PROMPT,
+        messages=[{"role": "user", "content": prompt}],
+        output_config={"effort": settings.llm_effort},
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+    )
+    if response.stop_reason == "refusal":
+        logger.warning("Claude declined the request (request_id=%s)", response._request_id)
+        return "ABSTAIN"
+    if response.stop_reason == "max_tokens":
+        logger.warning("Claude hit max_tokens (request_id=%s)", response._request_id)
+    text = "".join(block.text for block in response.content if block.type == "text")
+    return text.strip()
+
+
 def _call_llm(prompt: str, settings: Settings) -> str:
+    if settings.llm_provider == "anthropic":
+        return _call_anthropic(prompt, settings)
+    return _call_openai_compatible(prompt, settings)
+
+
+def _call_openai_compatible(prompt: str, settings: Settings) -> str:
     if not settings.llm_api_key:
         raise RuntimeError(
             "LLM_API_KEY is not set. Copy .env.example to .env and add your hosted LLM API key."
@@ -138,8 +191,10 @@ def generate_answer(
     settings = settings or get_settings()
     max_score = max((p.score for p in passages), default=None)
     gate = settings.evidence_min_score if min_score is None else min_score
+    # Program-overview turns pass a looser min_score; keep them dense-only.
+    rerank_gate = settings.rerank_min_score if min_score is None else None
 
-    if not evidence_is_sufficient(passages, min_score=gate):
+    if not evidence_is_sufficient(passages, min_score=gate, min_rerank=rerank_gate):
         return AnswerResult(
             status="abstained",
             answer=ABSTAIN_MESSAGE,
@@ -159,7 +214,7 @@ def generate_answer(
     try:
         raw = _call_llm(prompt, settings)
     except Exception as exc:  # noqa: BLE001
-        if "LLM_API_KEY" in str(exc):
+        if "API_KEY" in str(exc):
             logger.warning("LLM unavailable: %s", exc)
         else:
             logger.exception("LLM generation failed")

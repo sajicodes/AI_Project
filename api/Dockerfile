@@ -10,6 +10,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Bake the embedding model and the re-ranker into the image so the first
+# request doesn't download ~180 MB from Hugging Face. Keep these names in sync
+# with EMBEDDING_MODEL / RERANK_MODEL in src/config.py.
+ENV HF_HOME=/app/.hf-cache
+RUN python -c "from sentence_transformers import SentenceTransformer, CrossEncoder; \
+SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2'); \
+CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2')"
+
 COPY src ./src
 COPY api ./api
 COPY indexes ./indexes
