@@ -8,6 +8,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
+# CPU-only PyTorch first: Railway/Render have no GPU, and the default Linux
+# wheel pulls ~2.5 GB of CUDA libraries. requirements.txt then sees torch
+# already satisfied and keeps this build.
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Bake the embedding model and the re-ranker into the image so the first
