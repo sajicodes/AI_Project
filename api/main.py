@@ -144,9 +144,9 @@ def health() -> dict[str, Any]:
         store, settings = get_cached_store()
         index_ok = True
         chunk_count = len(getattr(store, "chunks", []) or [])
-        has_key = bool(settings.llm_api_key)
+        has_key = settings.llm_configured
     except Exception:  # noqa: BLE001
-        has_key = bool(os.getenv("LLM_API_KEY", ""))
+        has_key = bool(os.getenv("LLM_API_KEY", "") or os.getenv("ANTHROPIC_API_KEY", ""))
     return {
         "status": "ok",
         "service": "campusask-api",

@@ -38,3 +38,26 @@ def test_lexical_terms_include_non_thesis():
     assert "non-thesis" in terms or "thesis" in terms
     cs_terms = lexical_terms("computer science master's hours")
     assert "computer science" in cs_terms
+
+
+def test_graduate_as_verb_is_not_a_graduate_level_hint():
+    # Regression: "graduate summa cum laude" was routed to the Graduate Catalog.
+    assert infer_level_hint("What GPA do I need to graduate summa cum laude?") is None
+    assert infer_level_hint("When can I graduate?") is None
+    assert infer_level_hint("I will graduate in May") is None
+
+
+def test_graduate_as_noun_is_a_graduate_level_hint():
+    assert infer_level_hint("graduate student full-time hours") == "graduate"
+    assert infer_level_hint("I am a graduate student") == "graduate"
+    assert infer_level_hint("graduate assistantship positions") == "graduate"
+    assert infer_level_hint("as a grad student can I work on campus") == "graduate"
+
+
+def test_time_limit_expansion_targets_degree_completion_only():
+    def has_time_rule(q):
+        return any("Time Limitation" in v for v in expand_query(q))
+
+    assert has_time_rule("Is there a time limit for completing my master's degree?")
+    assert has_time_rule("How long do I have to finish my master's degree?")
+    assert not has_time_rule("How long do I have to appeal a final grade?")
