@@ -74,6 +74,20 @@ _RULES: list[tuple[re.Pattern[str], list[str]]] = [
         ],
     ),
     (
+        # Students ask "time limit" / "how long do I have"; the catalog says
+        # "Time Limitation" and "eight-year period".
+        re.compile(
+            r"\b(time\s+limits?\s+(?:for|to|on)\s+(?:finish|complet|my\s+degree|degree|course|the\s+course)\w*|"
+            r"how\s+long\s+(?:do|can|will)\s+i\s+have\s+to\s+(?:finish|complete)|"
+            r"how\s+many\s+years\s+(?:do|can)\s+i\s+have\s+to\s+(?:finish|complete)|"
+            r"years?\s+to\s+(?:finish|complete)\s+(?:my|a|the)\s+(?:degree|master|program)|eight[-\s]year)\b",
+            re.IGNORECASE,
+        ),
+        [
+            "Time Limitation courses must be completed during the eight-year period preceding degree completion",
+        ],
+    ),
+    (
         re.compile(r"\b(transfer credit|transfer hours)\b", re.IGNORECASE),
         [
             "transfer credit maximum semester hours graduate undergraduate catalog",
@@ -115,6 +129,19 @@ def expand_query(query: str, *, max_variants: int = 4) -> list[str]:
     return _unique(variants)[: max(1, max_variants)]
 
 
+# "graduate" signals graduate level only as a noun/adjective ("graduate student",
+# "a graduate", "grad program") - not the verb ("graduate summa cum laude",
+# "when can I graduate"), which is usually an undergraduate question.
+_GRAD_NOUN = re.compile(
+    r"\bgrad(?:uate)?[-\s]+(?:student|students|program|programs|degree|degrees|catalog|"
+    r"course|courses|coursework|school|level|credit|credits|hours|assistant|assistants|"
+    r"assistantship|assistantships|studies|certificate|certificates|gpa|admission|"
+    r"admissions|application|applicant|applicants|council|tuition|faculty|advisor|adviser)\b|"
+    r"\b(?:a|as\s+a|i'?m\s+a|am\s+a)\s+grad(?:uate)?\b(?!\s+(?:from|in|with|by|on|early|late))",
+    re.IGNORECASE,
+)
+
+
 def _has_word(query: str, term: str) -> bool:
     return re.search(rf"\b{re.escape(term)}\b", query, flags=re.IGNORECASE) is not None
 
@@ -133,7 +160,6 @@ def infer_level_hint(query: str) -> str | None:
         "senior",
     )
     grad_cues = (
-        "graduate",
         "master",
         "masters",
         "master's",
@@ -146,7 +172,7 @@ def infer_level_hint(query: str) -> str | None:
         "eds",
     )
     has_ug = any(_has_word(q, c) for c in ug_cues)
-    has_grad = any(_has_word(q, c) for c in grad_cues)
+    has_grad = any(_has_word(q, c) for c in grad_cues) or bool(_GRAD_NOUN.search(q))
     if has_ug and not has_grad:
         return "undergraduate"
     if has_grad and not has_ug:

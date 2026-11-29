@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 
 from src.chunking import Chunk
 from src.config import Settings, get_settings
 from src.embeddings import embed_query
+from src.lexical import bm25_search, dense_score
 from src.query_expand import expand_query, infer_level_hint, lexical_terms
+from src.rerank import rerank_scores
 from src.vector_store import VectorStore, load_store
 
 # Soft lexical boost when catalog phrasing matches expanded policy terms.
@@ -42,7 +45,8 @@ _PROGRAM_PHRASE_RULES: list[tuple[re.Pattern[str], tuple[str, ...]]] = [
 @dataclass
 class RetrievedPassage:
     chunk: Chunk
-    score: float
+    score: float  # dense similarity + boosts; what the evidence gate reads
+    rerank_score: float | None = None  # cross-encoder logit; what ordering uses
 
     @property
     def chunk_id(self) -> str:
@@ -342,12 +346,56 @@ def retrieve(
     if phrase_buckets:
         merged = _merge_hits([merged, *phrase_buckets])
 
+    # Hybrid: BM25 finds exact catalog wording that embeddings miss. Keyword-only
+    # candidates enter with their true dense similarity, so the evidence gate's
+    # score scale is unchanged.
+    bm25_ids: set[str] = set()
+    if settings.hybrid_search:
+        lex_query = query_for_hint
+        lex_hits = bm25_search(
+            lex_query, store, top_n=settings.bm25_candidates, level=effective_level, year=year
+        )
+        if lex_hits:
+            qvec = embed_query(query, model_name=settings.embedding_model)
+            present = {c.chunk_id for c, _ in merged}
+            for chunk, _ in lex_hits:
+                bm25_ids.add(chunk.chunk_id)
+                if chunk.chunk_id not in present:
+                    merged.append((chunk, dense_score(store, chunk, qvec)))
+
     if not include_dev_fixtures:
         merged = [(c, s) for c, s in merged if not is_dev_fixture(c)]
 
     merged = _apply_lexical_boost(merged, terms)
-    merged = _apply_thesis_boost(merged, query)[:k]
-    return [RetrievedPassage(chunk=c, score=s) for c, s in merged]
+    merged = _apply_thesis_boost(merged, query)
+
+    if settings.rerank_enabled and merged:
+        pool = [
+            item
+            for i, item in enumerate(merged)
+            if i < settings.rerank_pool or item[0].chunk_id in bm25_ids
+        ]
+        ce = rerank_scores(
+            query_for_hint,
+            [c for c, _ in pool],
+            model_name=settings.rerank_model,
+            max_length=settings.rerank_max_length,
+        )
+        # Blend instead of replace: the cross-encoder (trained on web search)
+        # alone over-rewards program pages that merely list hours; the dense
+        # score carries CampusAsk's level/phrase/thesis boosts.
+        w = settings.rerank_weight
+        blended = [
+            ((c, s), r, (1 - w) * s + w * (1.0 / (1.0 + math.exp(-r))))
+            for (c, s), r in zip(pool, ce)
+        ]
+        blended.sort(key=lambda x: x[2], reverse=True)
+        return [
+            RetrievedPassage(chunk=c, score=s, rerank_score=r)
+            for (c, s), r, _ in blended[:k]
+        ]
+
+    return [RetrievedPassage(chunk=c, score=s) for c, s in merged[:k]]
 
 
 def load_default_store(settings: Settings | None = None) -> VectorStore:

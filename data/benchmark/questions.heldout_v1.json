@@ -1,0 +1,31 @@
+{
+  "description": "HELD-OUT v1 CampusAsk retrieval benchmark. Written and frozen BEFORE the Nov 2026 retrieval changes (hybrid BM25, re-ranker, level-hint fix) so those changes could not be tuned to it. Topics do not overlap questions.draft_v1.json. Gold pages drafted from indexed 2026-2027 catalog text; pending team dual review. gold_pages entries are '<source_id>:<pdf page>'; a hit means any listed page appears in the top-k.",
+  "status": "draft_unverified",
+  "frozen": "2026-11-29",
+  "questions": [
+    {"id": "H01", "category": "lookup", "academic_level": "all", "expected_abstain": false, "question": "When are commencement ceremonies held during the year?", "gold_pages": ["ucm_ug_catalog_2026_2027:55", "ucm_grad_catalog_2026_2027:46"]},
+    {"id": "H02", "category": "conditional", "academic_level": "undergraduate", "expected_abstain": false, "question": "Can I earn two bachelor's degrees at the same time, and how do overlapping courses count?", "gold_pages": ["ucm_ug_catalog_2026_2027:60", "ucm_ug_catalog_2026_2027:61", "ucm_ug_catalog_2026_2027:62"]},
+    {"id": "H03", "category": "conditional", "academic_level": "all", "expected_abstain": false, "question": "How do I qualify as a Missouri resident for tuition purposes?", "gold_pages": ["ucm_ug_catalog_2026_2027:29", "ucm_grad_catalog_2026_2027:19"]},
+    {"id": "H04", "category": "conditional", "academic_level": "undergraduate", "expected_abstain": false, "question": "Do freshmen have to live on campus?", "gold_pages": ["ucm_ug_catalog_2026_2027:85"]},
+    {"id": "H05", "category": "lookup", "academic_level": "undergraduate", "expected_abstain": false, "question": "What is the minimum number of credit hours an international student must take each semester?", "gold_pages": ["ucm_ug_catalog_2026_2027:37"]},
+    {"id": "H06", "category": "conditional", "academic_level": "graduate", "expected_abstain": false, "question": "Can I take the graduate version of a dual-listed course if I already completed the undergraduate one?", "gold_pages": ["ucm_ug_catalog_2026_2027:51"]},
+    {"id": "H07", "category": "lookup", "academic_level": "graduate", "expected_abstain": false, "question": "What types of graduate assistant positions are available?", "gold_pages": ["ucm_grad_catalog_2026_2027:23"]},
+    {"id": "H08", "category": "conditional", "academic_level": "graduate", "expected_abstain": false, "question": "What happens to a U grade in a graduate course if the work is never finished?", "gold_pages": ["ucm_grad_catalog_2026_2027:38"]},
+    {"id": "H09", "category": "conditional", "academic_level": "graduate", "expected_abstain": false, "question": "Can I transfer into a UCM graduate program if my graduate GPA at another school is below 3.00?", "gold_pages": ["ucm_grad_catalog_2026_2027:13"]},
+    {"id": "H10", "category": "lookup", "academic_level": "graduate", "expected_abstain": false, "question": "What is the fall application deadline for international students applying to the MS in Computer Science from their home country?", "gold_pages": ["ucm_grad_catalog_2026_2027:15"]},
+    {"id": "H11", "category": "lookup", "academic_level": "graduate", "expected_abstain": false, "question": "How is a graduate student's academic standing determined?", "gold_pages": ["ucm_grad_catalog_2026_2027:36"]},
+    {"id": "H12", "category": "lookup", "academic_level": "undergraduate", "expected_abstain": false, "question": "Does UCM give college credit for the Missouri Seal of Biliteracy?", "gold_pages": ["ucm_ug_catalog_2026_2027:27"]},
+    {"id": "H13", "category": "conditional", "academic_level": "undergraduate", "expected_abstain": false, "question": "Can a high school junior take classes at UCM?", "gold_pages": ["ucm_ug_catalog_2026_2027:13"]},
+    {"id": "H14", "category": "lookup", "academic_level": "undergraduate", "expected_abstain": false, "question": "What ACT score do recent high school graduates need for admission?", "gold_pages": ["ucm_ug_catalog_2026_2027:11"]},
+    {"id": "H15", "category": "lookup", "academic_level": "graduate", "expected_abstain": false, "question": "What undergraduate GPA is required for the library science master's program?", "gold_pages": ["ucm_grad_catalog_2026_2027:140"]},
+    {"id": "H16", "category": "lookup", "academic_level": "all", "expected_abstain": false, "question": "How does the waitlist work when a class I want is full?", "gold_pages": ["ucm_ug_catalog_2026_2027:46", "ucm_ug_catalog_2026_2027:47", "ucm_grad_catalog_2026_2027:40", "ucm_grad_catalog_2026_2027:41"]},
+    {"id": "H17", "category": "conditional", "academic_level": "all", "expected_abstain": false, "question": "How can I stop the university from releasing my directory information?", "gold_pages": ["ucm_ug_catalog_2026_2027:82", "ucm_ug_catalog_2026_2027:83", "ucm_grad_catalog_2026_2027:53", "ucm_grad_catalog_2026_2027:54"]},
+    {"id": "H18", "category": "lookup", "academic_level": "undergraduate", "expected_abstain": false, "question": "How does military service credit count toward my degree?", "gold_pages": ["ucm_ug_catalog_2026_2027:24"]},
+    {"id": "H19", "category": "ug_vs_grad", "academic_level": "all", "expected_abstain": false, "question": "How many certificate hours must be taken at UCM for an undergraduate versus a graduate certificate?", "gold_pages": ["ucm_ug_catalog_2026_2027:54", "ucm_grad_catalog_2026_2027:45"]},
+    {"id": "H20", "category": "lookup", "academic_level": "undergraduate", "expected_abstain": false, "question": "Can I take a credit-by-exam test for a course I'm currently enrolled in, and is there a deadline?", "gold_pages": ["ucm_ug_catalog_2026_2027:27"]},
+    {"id": "H21", "category": "unanswerable", "academic_level": "all", "expected_abstain": true, "question": "What movies are showing on campus this Friday night?", "gold_pages": []},
+    {"id": "H22", "category": "unanswerable", "academic_level": "all", "expected_abstain": true, "question": "Who is the head coach of the Kansas City Chiefs?", "gold_pages": []},
+    {"id": "H23", "category": "unanswerable", "academic_level": "all", "expected_abstain": true, "question": "Can you recommend a good pizza place in Warrensburg?", "gold_pages": []},
+    {"id": "H24", "category": "unanswerable", "academic_level": "all", "expected_abstain": true, "question": "What is the capital of France?", "gold_pages": []}
+  ]
+}

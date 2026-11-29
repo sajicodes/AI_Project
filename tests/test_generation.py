@@ -38,3 +38,14 @@ def test_abstain_when_evidence_weak():
     )
     assert result.status == "abstained"
     assert result.answer == ABSTAIN_MESSAGE
+
+
+def test_rerank_gate_declines_low_cross_encoder_scores():
+    strong = _passage(0.60)
+    strong.rerank_score = -6.5
+    assert evidence_is_sufficient([strong], min_score=0.38)  # dense-only: passes
+    assert not evidence_is_sufficient([strong], min_score=0.38, min_rerank=-4)
+    strong.rerank_score = -1.2
+    assert evidence_is_sufficient([strong], min_score=0.38, min_rerank=-4)
+    # Without re-ranking (rerank_score None) the extra gate is skipped.
+    assert evidence_is_sufficient([_passage(0.60)], min_score=0.38, min_rerank=-4)
