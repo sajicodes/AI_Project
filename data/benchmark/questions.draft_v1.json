@@ -1,0 +1,343 @@
+{
+  "description": "DRAFT v1 CampusAsk retrieval benchmark. Questions and gold page locations were drafted from the indexed 2026-2027 UCM catalog text and have NOT yet been dual-reviewed by the team. Gold pages are retrieval targets only (no gold answers). gold_pages entries are '<source_id>:<pdf page>'; a hit means any listed page appears in the top-k.",
+  "status": "draft_unverified",
+  "questions": [
+    {
+      "id": "D01",
+      "category": "lookup",
+      "academic_level": "undergraduate",
+      "expected_abstain": false,
+      "question": "What is the minimum number of semester hours required for a bachelor's degree?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:57"
+      ]
+    },
+    {
+      "id": "D02",
+      "category": "lookup",
+      "academic_level": "undergraduate",
+      "expected_abstain": false,
+      "question": "What GPA do I need to graduate summa cum laude?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:44"
+      ]
+    },
+    {
+      "id": "D03",
+      "category": "conditional",
+      "academic_level": "undergraduate",
+      "expected_abstain": false,
+      "question": "What are the requirements to make the Dean's List?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:44"
+      ]
+    },
+    {
+      "id": "D04",
+      "category": "conditional",
+      "academic_level": "undergraduate",
+      "expected_abstain": false,
+      "question": "What happens if my cumulative GPA drops below 2.00?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:42"
+      ]
+    },
+    {
+      "id": "D05",
+      "category": "conditional",
+      "academic_level": "undergraduate",
+      "expected_abstain": false,
+      "question": "How many credit hours can I take in a fall semester while on academic probation?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:36",
+        "ucm_ug_catalog_2026_2027:42"
+      ]
+    },
+    {
+      "id": "D06",
+      "category": "lookup",
+      "academic_level": "undergraduate",
+      "expected_abstain": false,
+      "question": "How many hours of pass/fail credit can count toward my degree?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:41",
+        "ucm_ug_catalog_2026_2027:49",
+        "ucm_ug_catalog_2026_2027:50"
+      ]
+    },
+    {
+      "id": "D07",
+      "category": "lookup",
+      "academic_level": "undergraduate",
+      "expected_abstain": false,
+      "question": "What is the deadline to choose pass/fail grading for a course?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:50"
+      ]
+    },
+    {
+      "id": "D08",
+      "category": "lookup",
+      "academic_level": "all",
+      "expected_abstain": false,
+      "question": "How long do I have to appeal a final grade?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:44",
+        "ucm_grad_catalog_2026_2027:37"
+      ]
+    },
+    {
+      "id": "D09",
+      "category": "conditional",
+      "academic_level": "undergraduate",
+      "expected_abstain": false,
+      "question": "Who is eligible to request academic renewal of prior UCM coursework?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:44",
+        "ucm_ug_catalog_2026_2027:45"
+      ]
+    },
+    {
+      "id": "D10",
+      "category": "lookup",
+      "academic_level": "undergraduate",
+      "expected_abstain": false,
+      "question": "How many general education credit hours are required?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:53",
+        "ucm_ug_catalog_2026_2027:64"
+      ]
+    },
+    {
+      "id": "D11",
+      "category": "lookup",
+      "academic_level": "undergraduate",
+      "expected_abstain": false,
+      "question": "How many hours must be earned at UCM, and must the last hours of the degree be taken at UCM?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:57",
+        "ucm_ug_catalog_2026_2027:54"
+      ],
+      "notes": "Gold expanded after first run: p54 'Hours in Residence' lists 30 hours overall in residence."
+    },
+    {
+      "id": "D12",
+      "category": "conditional",
+      "academic_level": "undergraduate",
+      "expected_abstain": false,
+      "question": "When do I need overload approval to take extra credit hours in a semester?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:36"
+      ]
+    },
+    {
+      "id": "D13",
+      "category": "conditional",
+      "academic_level": "all",
+      "expected_abstain": false,
+      "question": "What refund do I get if I withdraw from a 16-week class during the first week?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:29",
+        "ucm_ug_catalog_2026_2027:30"
+      ]
+    },
+    {
+      "id": "D14",
+      "category": "lookup",
+      "academic_level": "undergraduate",
+      "expected_abstain": false,
+      "question": "How many hours of AP, IB, or CLEP credit by examination can apply to a degree?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:41",
+        "ucm_ug_catalog_2026_2027:26",
+        "ucm_ug_catalog_2026_2027:25"
+      ],
+      "notes": "Gold expanded after first run: p25 'Other Types of Credit' states SC and CR are each limited to 30 credits."
+    },
+    {
+      "id": "D15",
+      "category": "lookup",
+      "academic_level": "undergraduate",
+      "expected_abstain": false,
+      "question": "Can transfer students exclude prior transfer coursework from their record?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:11",
+        "ucm_ug_catalog_2026_2027:12"
+      ]
+    },
+    {
+      "id": "D16",
+      "category": "lookup",
+      "academic_level": "graduate",
+      "expected_abstain": false,
+      "question": "How many credit hours is full-time enrollment for a graduate student?",
+      "gold_pages": [
+        "ucm_grad_catalog_2026_2027:28"
+      ]
+    },
+    {
+      "id": "D17",
+      "category": "lookup",
+      "academic_level": "graduate",
+      "expected_abstain": false,
+      "question": "Is there a time limit for completing the courses in my master's degree?",
+      "gold_pages": [
+        "ucm_grad_catalog_2026_2027:45"
+      ]
+    },
+    {
+      "id": "D18",
+      "category": "lookup",
+      "academic_level": "graduate",
+      "expected_abstain": false,
+      "question": "How many transfer credit hours can be applied to a master's degree?",
+      "gold_pages": [
+        "ucm_grad_catalog_2026_2027:13",
+        "ucm_grad_catalog_2026_2027:27"
+      ]
+    },
+    {
+      "id": "D19",
+      "category": "lookup",
+      "academic_level": "graduate",
+      "expected_abstain": false,
+      "question": "How many hours of C grades can count toward a graduate degree?",
+      "gold_pages": [
+        "ucm_grad_catalog_2026_2027:36"
+      ]
+    },
+    {
+      "id": "D20",
+      "category": "conditional",
+      "academic_level": "graduate",
+      "expected_abstain": false,
+      "question": "What happens if my graduate GPA stays below 3.00 for three consecutive semesters?",
+      "gold_pages": [
+        "ucm_grad_catalog_2026_2027:37"
+      ]
+    },
+    {
+      "id": "D21",
+      "category": "conditional",
+      "academic_level": "graduate",
+      "expected_abstain": false,
+      "question": "Can a graduate student repeat a course to improve a low grade?",
+      "gold_pages": [
+        "ucm_grad_catalog_2026_2027:42"
+      ]
+    },
+    {
+      "id": "D22",
+      "category": "lookup",
+      "academic_level": "graduate",
+      "expected_abstain": false,
+      "question": "How many credit hours is the MS in Computer Science?",
+      "gold_pages": [
+        "ucm_grad_catalog_2026_2027:189"
+      ]
+    },
+    {
+      "id": "D23",
+      "category": "lookup",
+      "academic_level": "graduate",
+      "expected_abstain": false,
+      "question": "What are the admission requirements for the Computer Science master's program?",
+      "gold_pages": [
+        "ucm_grad_catalog_2026_2027:189",
+        "ucm_grad_catalog_2026_2027:190"
+      ]
+    },
+    {
+      "id": "D24",
+      "category": "multi_source",
+      "academic_level": "graduate",
+      "expected_abstain": false,
+      "question": "What is the difference between the thesis and non-thesis options in the Criminal Justice master's?",
+      "gold_pages": [
+        "ucm_grad_catalog_2026_2027:158",
+        "ucm_grad_catalog_2026_2027:159"
+      ]
+    },
+    {
+      "id": "D25",
+      "category": "ug_vs_grad",
+      "academic_level": "all",
+      "expected_abstain": false,
+      "question": "How does academic renewal differ for undergraduate and graduate students?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:44",
+        "ucm_ug_catalog_2026_2027:45",
+        "ucm_grad_catalog_2026_2027:38"
+      ]
+    },
+    {
+      "id": "D26",
+      "category": "lookup",
+      "academic_level": "graduate",
+      "expected_abstain": false,
+      "question": "Do master's students have to take a comprehensive examination?",
+      "gold_pages": [
+        "ucm_grad_catalog_2026_2027:32"
+      ]
+    },
+    {
+      "id": "D27",
+      "category": "ug_vs_grad",
+      "academic_level": "all",
+      "expected_abstain": false,
+      "question": "In an accelerated bachelor's/master's program, how many graduate hours can count toward both degrees?",
+      "gold_pages": [
+        "ucm_ug_catalog_2026_2027:59",
+        "ucm_grad_catalog_2026_2027:49"
+      ]
+    },
+    {
+      "id": "D28",
+      "category": "unanswerable",
+      "academic_level": "all",
+      "expected_abstain": true,
+      "question": "What is the Wi-Fi password for the campus library?",
+      "gold_pages": []
+    },
+    {
+      "id": "D29",
+      "category": "unanswerable",
+      "academic_level": "all",
+      "expected_abstain": true,
+      "question": "Who won last year's homecoming football game?",
+      "gold_pages": []
+    },
+    {
+      "id": "D30",
+      "category": "unanswerable",
+      "academic_level": "all",
+      "expected_abstain": true,
+      "question": "What are the dining hall hours on Sunday?",
+      "gold_pages": []
+    },
+    {
+      "id": "D31",
+      "category": "unanswerable",
+      "academic_level": "all",
+      "expected_abstain": true,
+      "question": "How much is tuition at the University of Kansas?",
+      "gold_pages": []
+    },
+    {
+      "id": "D32",
+      "category": "unanswerable",
+      "academic_level": "all",
+      "expected_abstain": true,
+      "question": "What will the weather be in Warrensburg tomorrow?",
+      "gold_pages": []
+    },
+    {
+      "id": "D33",
+      "category": "unanswerable",
+      "academic_level": "all",
+      "expected_abstain": true,
+      "question": "What are Professor Smith's office hours this week?",
+      "gold_pages": []
+    }
+  ]
+}

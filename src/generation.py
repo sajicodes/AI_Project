@@ -80,10 +80,23 @@ def evidence_is_sufficient(
     passages: list[RetrievedPassage],
     *,
     min_score: float,
+    min_rerank: float | None = None,
 ) -> bool:
+    """Dense-similarity gate, plus an optional cross-encoder gate.
+
+    The re-ranker check only applies when passages carry a ``rerank_score``
+    (re-ranking enabled); it separates off-topic questions far more cleanly
+    than raw similarity.
+    """
     if not passages:
         return False
-    return max(p.score for p in passages) >= min_score
+    if max(p.score for p in passages) < min_score:
+        return False
+    if min_rerank is not None:
+        reranked = [p.rerank_score for p in passages if p.rerank_score is not None]
+        if reranked and max(reranked) < min_rerank:
+            return False
+    return True
 
 
 def _format_evidence(passages: list[RetrievedPassage]) -> str:
@@ -202,8 +215,10 @@ def generate_answer(
     settings = settings or get_settings()
     max_score = max((p.score for p in passages), default=None)
     gate = settings.evidence_min_score if min_score is None else min_score
+    # Program-overview turns pass a looser min_score; keep them dense-only.
+    rerank_gate = settings.rerank_min_score if min_score is None else None
 
-    if not evidence_is_sufficient(passages, min_score=gate):
+    if not evidence_is_sufficient(passages, min_score=gate, min_rerank=rerank_gate):
         return AnswerResult(
             status="abstained",
             answer=ABSTAIN_MESSAGE,
@@ -495,7 +510,8 @@ def stream_answer_events(
     passages = prep.passages
     max_score = max((p.score for p in passages), default=None)
     gate = prep.settings.evidence_min_score if prep.min_score is None else prep.min_score
-    if not evidence_is_sufficient(passages, min_score=gate):
+    rerank_gate = prep.settings.rerank_min_score if prep.min_score is None else None
+    if not evidence_is_sufficient(passages, min_score=gate, min_rerank=rerank_gate):
         # No LLM call: generate_answer returns the abstention immediately.
         result = generate_answer(
             prep.llm_question,

@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from src.query_expand import _GRAD_NOUN
+
 # Optional greeting lead-in before how-are-you / what's-up small talk.
 _GREETING_LEAD = r"(?:(?:hi+|hello+|hey+|howdy|yo+)\s*[,!]?\s*)?"
 
@@ -149,13 +151,18 @@ def detect_session_level_hint(text: str) -> str | None:
     raw = (text or "").strip().lower()
     if not raw:
         return None
-    if re.search(
-        r"\b(?:masters?|master'?s|ms|m\.s\.?|graduate|grad)\b",
-        raw,
-        flags=re.IGNORECASE,
-    ) and not re.search(r"\bundergraduate|undergrad|bachelor", raw, flags=re.IGNORECASE):
+    # "graduate" counts only as a noun ("graduate student"), not the verb
+    # ("graduate summa cum laude") - see query_expand._GRAD_NOUN.
+    grad = re.search(
+        r"\b(?:masters?|master'?s|ms|m\.s\.?)\b", raw, flags=re.IGNORECASE
+    ) or _GRAD_NOUN.search(raw)
+    ug = re.search(r"\b(?:undergraduate|undergrad|bachelor'?s?)\b", raw, flags=re.IGNORECASE)
+    if grad and ug:
+        # Comparison ("undergraduate vs graduate") - don't filter to one catalog.
+        return None
+    if grad:
         return "graduate"
-    if re.search(r"\b(?:undergraduate|undergrad|bachelor'?s?)\b", raw, flags=re.IGNORECASE):
+    if ug:
         return "undergraduate"
     return None
 
